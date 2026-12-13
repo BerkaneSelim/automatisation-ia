@@ -142,6 +142,67 @@
       ],
       "id": "c8392e1a-b53a-4f49-9183-869e2bb87041",
       "name": "Préparer l'alerte"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1juwIseDSfXTwnWiRyLvPFUJ5gOpe9IzayRT35npypL8",
+          "mode": "list",
+          "cachedResultName": "Messages clients - n8n",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1juwIseDSfXTwnWiRyLvPFUJ5gOpe9IzayRT35npypL8/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Feuille 1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1juwIseDSfXTwnWiRyLvPFUJ5gOpe9IzayRT35npypL8/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "categorie",
+              "displayName": "categorie",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "message",
+              "displayName": "message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        832,
+        192
+      ],
+      "id": "311ee11e-3f5b-41d6-9639-4b32c1eca93f",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "y9XX8QYd6Vkk4FM8",
+          "name": "Google Sheets account"
+        }
+      }
     }
   ],
   "pinData": {},
@@ -186,6 +247,11 @@
             "node": "Client mécontent ?",
             "type": "main",
             "index": 0
+          },
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
           }
         ]
       ]
@@ -207,7 +273,7 @@
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
-  "versionId": "09e81ca6-a201-4286-bc35-8528648cb3de",
+  "versionId": "b62d4e82-8abb-4705-9da4-6e4f81ad12f0",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "06a2db7530800cb441c35a4e410c2ae738d668ed578933158dd3a37caff5c878"
