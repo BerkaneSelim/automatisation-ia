@@ -1,0 +1,218 @@
+{
+  "name": "Tri automatique des messages clients",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "ab0ccfc3-cf79-4905-b496-a9bbc62af7f7",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "jsCode": "return [\n  { json: { message: \"Super produit, livré en 2 jours, je recommande !\" } },\n  { json: { message: \"Mon colis est arrivé cassé, je suis très déçu.\" } },\n  { json: { message: \"Est-ce que vous livrez en Belgique ?\" } },\n  { json: { message: \"Ça fait 3 semaines que j'attends ma commande, c'est inadmissible.\" } },\n  { json: { message: \"Génial, encore un colis perdu, bravo...\" } },\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        224,
+        0
+      ],
+      "id": "8b394c41-3104-4357-b65d-bcd267ae3849",
+      "name": "Messages clients"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "claude-haiku-5-5",
+          "mode": "list",
+          "cachedResultName": "claude-haiku-5-5"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=Analyse ce message de client. Réponds uniquement par un seul mot : CONTENT, MECONTENT ou QUESTION.\n\nMessage : {{ $json.message }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.anthropic",
+      "typeVersion": 1,
+      "position": [
+        448,
+        0
+      ],
+      "id": "4222f546-ea69-4bac-8275-67a998d68005",
+      "name": "Analyse par Claude",
+      "credentials": {
+        "anthropicApi": {
+          "id": "eKTzygK8rjMGFaVC",
+          "name": "Anthropic account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "2f14723b-3a05-4da1-a12a-94514754c4da",
+              "name": "categorie",
+              "value": "={{ $json.content[0].text }}",
+              "type": "string"
+            },
+            {
+              "id": "d61b895e-4be3-44b4-b82c-8f3cc0e7d3ce",
+              "name": "message",
+              "value": "={{ $('Messages clients').item.json.message }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        720,
+        48
+      ],
+      "id": "231faa9e-ab20-443d-bdc8-78a58f8e33a3",
+      "name": "Message + catégorie"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "b6553ac6-5571-4a25-9cd9-1d506762c378",
+              "leftValue": "={{ $json.categorie }}",
+              "rightValue": "MECONTENT",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        944,
+        48
+      ],
+      "id": "80e5135b-6b03-41b6-8040-39198e92f65e",
+      "name": "Client mécontent ?"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "7d358a6a-fe03-4067-b1e0-5f33aaa960f3",
+              "name": "alerte",
+              "value": "=🚨 Client mécontent à rappeler en priorité : {{ $json.message }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1168,
+        -48
+      ],
+      "id": "c8392e1a-b53a-4f49-9183-869e2bb87041",
+      "name": "Préparer l'alerte"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Messages clients",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Messages clients": {
+      "main": [
+        [
+          {
+            "node": "Analyse par Claude",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Analyse par Claude": {
+      "main": [
+        [
+          {
+            "node": "Message + catégorie",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message + catégorie": {
+      "main": [
+        [
+          {
+            "node": "Client mécontent ?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Client mécontent ?": {
+      "main": [
+        [
+          {
+            "node": "Préparer l'alerte",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "09e81ca6-a201-4286-bc35-8528648cb3de",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "06a2db7530800cb441c35a4e410c2ae738d668ed578933158dd3a37caff5c878"
+  },
+  "nodeGroups": [],
+  "id": "WwYtlEKHftaC8z7P",
+  "tags": []
+}
